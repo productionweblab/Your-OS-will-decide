@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OS Quiz — Find Your Perfect Match</title>
+    <style>
+        :root {
+            --bg: #08080f;
+            --card-bg: #13131f;
+            --card-border: #1e1e30;
+            --text: #e0e0e8;
+            --text-secondary: #9898b0;
+            --accent: #7b8cff;
+            --accent-glow: rgba(123, 140, 255, 0.25);
+            --green: #4adea0;
+            --green-glow: rgba(74, 222, 160, 0.2);
+            --blue: #60a5fa;
+            --blue-glow: rgba(96, 165, 250, 0.2);
+            --amber: #f59e0b;
+            --red: #f87171;
+            --progress-bg: #1e1e32;
+            --choice-hover: #1c1c32;
+            --choice-selected: #1e1e3a;
+            --radius: 16px;
+            --radius-sm: 10px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background-image:
+                radial-gradient(ellipse at 30% 20%, rgba(123, 140, 255, 0.04) 0%, transparent 55%),
+                radial-gradient(ellipse at 70% 70%, rgba(74, 222, 160, 0.03) 0%, transparent 55%),
+                radial-gradient(ellipse at 50% 50%, rgba(150, 140, 200, 0.02) 0%, transparent 70%);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 620px;
+            position: relative;
+        }
+
+        /* Progress Bar */
+        .progress-wrapper {
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .progress-bar-outer {
+            flex: 1;
+            height: 5px;
+            background: var(--progress-bg);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .progress-bar-inner {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), #a78bfa);
+            border-radius: 10px;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 12px var(--accent-glow);
+        }
+        .progress-text {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+            letter-spacing: 0.02em;
+            white-space: nowrap;
+            min-width: 65px;
+            text-align: right;
+        }
+
+        /* Card */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius);
+            padding: 36px 32px 32px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.03) inset;
+            transition: all var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.06), transparent);
+            pointer-events: none;
+        }
+        .card.animate-in {
+            animation: cardIn 0.45s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+        }
+        @keyframes cardIn {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Question */
+        .question-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--accent);
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        .question-text {
+            font-size: 1.35rem;
+            font-weight: 600;
+            margin-bottom: 28px;
+            line-height: 1.45;
+            letter-spacing: -0.01em;
+            color: #f0f0f8;
+        }
+
+        /* Choices */
+        .choices {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .choice-btn {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 15px 18px;
+            background: transparent;
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-sm);
+            color: var(--text);
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+            letter-spacing: 0.01em;
+            position: relative;
+            outline: none;
+            line-height: 1.4;
+        }
+        .choice-btn:hover {
+            background: var(--choice-hover);
+            border-color: #2a2a44;
+            transform: translateX(3px);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+        }
+        .choice-btn:focus-visible {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+        .choice-btn:active {
+            transform: scale(0.985);
+            transition: transform 0.1s ease;
+        }
+        .choice-btn.selected-flash {
+            background: #1e1e3c;
+            border-color: var(--accent);
+            box-shadow: 0 0 20px var(--accent-glow);
+            animation: flashPulse 0.5s ease-out;
+        }
+        @keyframes flashPulse {
+            0% {
+                box-shadow: 0 0 0 var(--accent-glow);
+            }
+            50% {
+                box-shadow: 0 0 28px var(--accent-glow), 0 0 60px rgba(123, 140, 255, 0.35);
+            }
+            100% {
+                box-shadow: 0 0 12px var(--accent-glow);
+            }
+        }
+        .choice-letter {
+            display: inline-block;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.04);
+            text-align: center;
+            line-height: 26px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            margin-right: 10px;
+            color: var(--text-secondary);
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+        .choice-btn:hover .choice-letter {
+            background: rgba(123, 140, 255, 0.15);
+            color: var(--accent);
+        }
+        .choice-btn span {
+            vertical-align: middle;
+        }
+
+        /* Results */
+        .results-container {
+            display: none;
+        }
+        .results-container.active {
+            display: block;
+            animation: cardIn 0.5s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+        }
+        .result-header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+        .result-emoji {
+            font-size: 3.5rem;
+            margin-bottom: 8px;
+            animation: bounceIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        @keyframes bounceIn {
+            0% {
+                transform: scale(0.3);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.08);
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        .result-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 4px;
+        }
+        .result-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+        .result-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            letter-spacing: 0.02em;
+            margin-top: 10px;
+        }
+        .badge-windows {
+            background: rgba(96, 165, 250, 0.15);
+            color: var(--blue);
+        }
+        .badge-linux {
+            background: rgba(74, 222, 160, 0.15);
+            color: var(--green);
+        }
+        .badge-dual {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--amber);
+        }
+
+        .distro-section {
+            margin-top: 24px;
+            padding-top: 20px;
+            border-top: 1px solid var(--card-border);
+        }
+        .distro-section h3 {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: var(--text-secondary);
+            margin-bottom: 14px;
+        }
+        .distro-bar-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+        .distro-name {
+            width: 90px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+            text-align: right;
+            letter-spacing: -0.01em;
+        }
+        .distro-bar-outer {
+            flex: 1;
+            height: 8px;
+            background: var(--progress-bg);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .distro-bar-inner {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 1s cubic-bezier(0.22, 0.61, 0.36, 1);
+            box-shadow: 0 0 8px currentColor;
+        }
+        .distro-pct {
+            width: 42px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            flex-shrink: 0;
+        }
+        .bar-color-1 {
+            background: #4adea0;
+            color: #4adea0;
+        }
+        .bar-color-2 {
+            background: #60a5fa;
+            color: #60a5fa;
+        }
+        .bar-color-3 {
+            background: #a78bfa;
+            color: #a78bfa;
+        }
+        .bar-color-4 {
+            background: #f59e0b;
+            color: #f59e0b;
+        }
+        .bar-color-5 {
+            background: #f87171;
+            color: #f87171;
+        }
+
+        .de-recommendation {
+            margin-top: 20px;
+            padding: 16px 18px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--card-border);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .de-icon {
+            font-size: 2rem;
+            flex-shrink: 0;
+        }
+        .de-info strong {
+            display: block;
+            font-size: 0.95rem;
+            margin-bottom: 2px;
+        }
+        .de-info span {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .explanation {
+            margin-top: 18px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            padding: 14px 16px;
+            background: rgba(255, 255, 255, 0.015);
+            border-radius: var(--radius-sm);
+        }
+
+        .restart-btn {
+            display: block;
+            width: 100%;
+            margin-top: 22px;
+            padding: 14px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-sm);
+            color: var(--text);
+            font-size: 0.9rem;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 500;
+            letter-spacing: 0.02em;
+            transition: all 0.2s ease;
+        }
+        .restart-btn:hover {
+            background: rgba(255, 255, 255, 0.07);
+            border-color: #2a2a44;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Fade transition for question area */
+        .question-area {
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+        .question-area.fading-out {
+            opacity: 0;
+            transform: translateY(-10px);
+            pointer-events: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 500px) {
+            .card {
+                padding: 24px 18px 22px;
+            }
+            .question-text {
+                font-size: 1.15rem;
+                margin-bottom: 20px;
+            }
+            .choice-btn {
+                padding: 13px 14px;
+                font-size: 0.88rem;
+            }
+            .distro-name {
+                width: 70px;
+                font-size: 0.78rem;
+            }
+            .result-emoji {
+                font-size: 2.8rem;
+            }
+            .result-title {
+                font-size: 1.3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Progress -->
+        <div class="progress-wrapper">
+            <div class="progress-bar-outer">
+                <div class="progress-bar-inner" id="progressBar" style="width: 5%;"></div>
+            </div>
+            <span class="progress-text" id="progressText">1 / 20</span>
+        </div>
+
+        <!-- Card -->
+        <div class="card" id="mainCard">
+            <!-- Question Area -->
+            <div class="question-area" id="questionArea">
+                <div class="question-label" id="questionLabel">Question 1</div>
+                <div class="question-text" id="questionText"></div>
+                <div class="choices" id="choicesContainer"></div>
+            </div>
+
+            <!-- Results Area (hidden initially) -->
+            <div class="results-container" id="resultsContainer">
+                <div class="result-header">
+                    <div class="result-emoji" id="resultEmoji"></div>
+                    <div class="result-title" id="resultTitle"></div>
+                    <div class="result-subtitle" id="resultSubtitle"></div>
+                    <div id="resultBadge"></div>
+                </div>
+                <div class="distro-section" id="distroSection">
+                    <h3>Top Distro Matches</h3>
+                    <div id="distroBars"></div>
+                </div>
+                <div class="de-recommendation" id="deRecommendation"></div>
+                <div class="explanation" id="explanation"></div>
+                <button class="restart-btn" id="restartBtn">↻ Take the Quiz Again</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ──────────────────────────────────────
+            // QUESTION DATA
+            // ──────────────────────────────────────
+            const questions = [{
+                q: 'How would you describe your technical skill level with computers?',
+                choices: [
+                    { text: 'Complete beginner — I need things to just work', scores: { win: 4, lin: -2,
+                            ubuntu: 3, mint: 3, fedora: -1, arch: -3, debian: -1, opensuse: 0, gnome: 2,
+                            kde: 1, xfce: 2, cinnamon: 3, tiling: -3 } },
+                    { text: 'Basic user — I can browse, install apps, and manage files', scores: { win: 3,
+                            lin: -1, ubuntu: 3, mint: 3, fedora: 0, arch: -2, debian: 0, opensuse: 1,
+                            gnome: 2, kde: 1, xfce: 2, cinnamon: 3, tiling: -2 } },
+                    { text: 'Intermediate — I tweak settings and troubleshoot issues', scores: { win: 1,
+                            lin: 2, ubuntu: 2, mint: 2, fedora: 2, arch: -1, debian: 1, opensuse: 2,
+                            gnome: 1, kde: 2, xfce: 1, cinnamon: 2, tiling: 0 } },
+                    { text: 'Advanced — I\'m comfortable with config files and scripting', scores: { win: -1,
+                            lin: 4, ubuntu: 0, mint: -1, fedora: 3, arch: 3, debian: 2, opensuse: 2,
+                            gnome: 0, kde: 2, xfce: 0, cinnamon: -1, tiling: 3 } },
+                    { text: 'Expert — I\'ve compiled kernels and built systems from scratch', scores: { win: -3,
+                            lin: 5, ubuntu: -2, mint: -3, fedora: 2, arch: 5, debian: 3, opensuse: 1,
+                            gnome: -1, kde: 1, xfce: -1, cinnamon: -2, tiling: 5 } },
+                ],
+            }, {
+                q: 'What\'s your primary use for the computer?',
+                choices: [
+                    { text: 'Web browsing, email, office work, and media consumption', scores: { win: 2,
+                            lin: 1, ubuntu: 3, mint: 3, fedora: 2, arch: 0, debian: 2, opensuse: 2,
+                            gnome: 2, kde: 2, xfce: 2, cinnamon: 3, tiling: -1 } },
+                    { text: 'Gaming — AAA titles, competitive multiplayer', scores: { win: 5, lin: -3,
+                            ubuntu: -1, mint: -1, fedora: -2, arch: 0, debian: -2, opensuse: -1, gnome: 0,
+                            kde: 1, xfce: 0, cinnamon: 0, tiling: -2 } },
+                    { text: 'Software development and programming', scores: { win: -1, lin: 4, ubuntu: 2,
+                            mint: 1, fedora: 4, arch: 3, debian: 3, opensuse: 2, gnome: 1, kde: 1, xfce: 0,
+                            cinnamon: 0, tiling: 4 } },
+                    { text: 'Content creation — video editing, music, design', scores: { win: 3, lin: -1,
+                            ubuntu: 0, mint: 0, fedora: 1, arch: 0, debian: 0, opensuse: 1, gnome: 2,
+                            kde: 2, xfce: 0, cinnamon: 1, tiling: -1 } },
+                    { text: 'Server administration, homelab, or self-hosting', scores: { win: -3, lin: 5,
+                            ubuntu: 2, mint: 0, fedora: 3, arch: 3, debian: 5, opensuse: 3, gnome: -2,
+                            kde: -1, xfce: -2, cinnamon: -2, tiling: 2 } },
+                ],
+            }, {
+                q: 'How important is gaming compatibility to you?',
+                choices: [
+                    { text: 'Crucial — I need access to every major game release', scores: { win: 5, lin: -4,
+                            ubuntu: -2, mint: -2, fedora: -3, arch: -1, debian: -3, opensuse: -2, gnome: 0,
+                            kde: 1, xfce: 0, cinnamon: 0, tiling: -2 } },
+                    { text: 'Very important — I play a lot but can accept some limitations', scores: { win: 3,
+                            lin: -1, ubuntu: 1, mint: 1, fedora: 0, arch: 1, debian: -1, opensuse: 0,
+                            gnome: 0, kde: 1, xfce: 0, cinnamon: 1, tiling: -1 } },
+                    { text: 'Moderate — I play casually and can use Proton/Wine', scores: { win: 0, lin: 2,
+                            ubuntu: 2, mint: 2, fedora: 2, arch: 3, debian: 1, opensuse: 2, gnome: 1,
+                            kde: 2, xfce: 1, cinnamon: 2, tiling: 1 } },
+                    { text: 'Light — I mostly play indie or older titles', scores: { win: -1, lin: 3, ubuntu: 3,
+                            mint: 3, fedora: 3, arch: 3, debian: 2, opensuse: 3, gnome: 1, kde: 1, xfce: 3,
+                            cinnamon: 3, tiling: 2 } },
+                    { text: 'Not important — I don\'t play games on this machine', scores: { win: -2, lin: 4,
+                            ubuntu: 2, mint: 2, fedora: 3, arch: 3, debian: 4, opensuse: 3, gnome: 2,
+                            kde: 1, xfce: 2, cinnamon: 1, tiling: 3 } },
+                ],
+            }, {
+                q: 'Do you rely on specific Windows-only software (Adobe Suite, Microsoft Office, AutoCAD, etc.)?',
+                choices: [
+                    { text: 'Yes, absolutely essential — cannot use anything else', scores: { win: 5, lin: -5,
+                            ubuntu: -3, mint: -3, fedora: -3, arch: -3, debian: -3, opensuse: -3, gnome: 0,
+                            kde: 0, xfce: 0, cinnamon: 0, tiling: -2 } },
+                    { text: 'Mostly yes, but I could adapt some workflows', scores: { win: 3, lin: -2,
+                            ubuntu: 0, mint: 0, fedora: 0, arch: -1, debian: -1, opensuse: 0, gnome: 1,
+                            kde: 1, xfce: 1, cinnamon: 1, tiling: -1 } },
+                    { text: 'Somewhat, but I\'m open to alternatives (GIMP, LibreOffice, etc.)', scores: { win: 1,
+                            lin: 2, ubuntu: 2, mint: 2, fedora: 2, arch: 1, debian: 1, opensuse: 2,
+                            gnome: 1, kde: 1, xfce: 1, cinnamon: 2, tiling: 0 } },
+                    { text: 'Rarely — I mostly use cross-platform or web-based tools', scores: { win: -1,
+                            lin: 3, ubuntu: 3, mint: 3, fedora: 3, arch: 2, debian: 2, opensuse: 3,
+                            gnome: 2, kde: 2, xfce: 2, cinnamon: 3, tiling: 1 } },
+                    { text: 'No — I exclusively use open-source or cross-platform software', scores: { win: -3,
+                            lin: 5, ubuntu: 3, mint: 3, fedora: 4, arch: 4, debian: 5, opensuse: 3,
+                            gnome: 2, kde: 2, xfce: 2, cinnamon: 2, tiling: 3 } },
+                ],
+            }, {
+                q: 'How much do you enjoy customizing your operating system\'s look and behavior?',
+                choices: [
+                    { text: 'Not at all — I want sensible defaults and never touch them', scores: { win: 2,
+                            lin: 0, ubuntu: 2, mint: 2, fedora: 1, arch: -2, debian: 1, opensuse: 1,
+                            gnome: 3, kde: -2, xfce: 1, cinnamon: 2, tiling: -1 } },
+                    { text: 'Lightly — wallpapers, theme colors, minor tweaks', scores: { win: 1, lin: 1,
+                            ubuntu: 2, mint: 2, fedora: 2, arch: 0, debian: 1, opensuse: 2, gnome: 2,
+                            kde: 1, xfce: 2, cinnamon: 2, tiling: 0 } },
+                    { text: 'Moderately — I like adjusting panels, widgets, and extensions', scores: { win: -1,
+                            lin: 2, ubuntu: 1, mint: 1, fedora: 2, arch: 2, debian: 1, opensuse: 2,
+                            gnome: 1, kde: 3, xfce: 1, cinnamon: 2, tiling: 1 } },
+                    { text: 'Heavily — I want to customize every aspect of my desktop', scores: { win: -2,
+                            lin: 4, ubuntu: -1, mint: 0, fedora: 2, arch: 4, debian: 1, opensuse: 3,
+                            gnome: -2, kde: 5, xfce: 2, cinnamon: 1, tiling: 3 } },
+                    { text: 'Extreme — I\'ll build my entire environment from the ground up', scores: { win: -3,
+                            lin: 5, ubuntu: -3, mint: -3, fedora: 1, arch: 5, debian: 2, opensuse: 1,
+                            gnome: -3, kde: 3, xfce: 0, cinnamon: -2, tiling: 5 } },
+                ],
+            }, {
+                q: 'How comfortable are you using the command line / terminal?',
+                choices: [
+                    { text: 'I never want to touch it — GUI everything', scores: { win: 3, lin: -2, ubuntu: 3,
+                            mint: 3, fedora: 0, arch: -3, debian: -1, opensuse: 1, gnome: 2, kde: 2,
+                            xfce: 2, cinnamon: 3, tiling: -4 } },
+                    { text: 'I can copy-paste commands if I have clear instructions', scores: { win: 1, lin: 1,
+                            ubuntu: 2, mint: 2, fedora: 2, arch: -1, debian: 1, opensuse: 2, gnome: 1,
+                            kde: 1, xfce: 1, cinnamon: 2, tiling: -2 } },
+                    { text: 'Somewhat comfortable — I use basic commands regularly', scores: { win: -1, lin: 2,
+                            ubuntu: 1, mint: 1, fedora: 3, arch: 2, debian: 2, opensuse: 2, gnome: 0,
+                            kde: 1, xfce: 1, cinnamon: 1, tiling: 1 } },
+                    { text: 'Very comfortable — I script tasks and use the terminal daily', scores: { win: -2,
+                            lin: 4, ubuntu: 0, mint: -1, fedora: 3, arch: 4, debian: 3, opensuse: 2,
+                            gnome: -1, kde: 1, xfce: 0, cinnamon: -1, tiling: 4 } },
+                    { text: 'I live in the terminal — it\'s my primary interface', scores: { win: -3, lin: 5,
+                            ubuntu: -2, mint: -3, fedora: 2, arch: 5, debian: 4, opensuse: 1, gnome: -2,
+                            kde: -1, xfce: -2, cinnamon: -3, tiling: 5 } },
+                ],
+            }, {
+                q: 'What best describes your computer\'s hardware?',
+                choices: [
+                    { text: 'Low-end or older — 4GB RAM or less, basic processor', scores: { win: -1, lin: 4,
+                            ubuntu: 1, mint: 2, fedora: 0, arch: 0, debian: 2, opensuse: 0, gnome: -2,
+                            kde: -1, xfce: 5, cinnamon: 1, tiling: 4 } },
+                    { text: 'Modest — 4–8GB RAM, entry-level CPU', scores: { win: 0, lin: 3, ubuntu: 2, mint: 3,
+                            fedora: 1, arch: 1, debian: 2, opensuse: 1, gnome: 0, kde: 0, xfce: 4,
+                            cinnamon: 3, tiling: 3 } },
+                    { text: 'Mid-range — 8–16GB RAM, decent modern processor', scores: { win: 1, lin: 1,
+                            ubuntu: 3, mint: 2, fedora: 3, arch: 2, debian: 2, opensuse: 3, gnome: 2,
+                            kde: 3, xfce: 1, cinnamon: 2, tiling: 1 } },
+                    { text: 'High-end — 16–32GB RAM, powerful CPU & dedicated GPU', scores: { win: 2, lin: 0,
+                            ubuntu: 2, mint: 1, fedora: 3, arch: 3, debian: 2, opensuse: 3, gnome: 3,
+                            kde: 4, xfce: -1, cinnamon: 1, tiling: 2 } },
+                    { text: 'Cutting-edge enthusiast — latest-gen everything, overclocked', scores: { win: 3,
+                            lin: -1, ubuntu: 0, mint: -1, fedora: 3, arch: 4, debian: 1, opensuse: 3,
+                            gnome: 2, kde: 4, xfce: -2, cinnamon: 0, tiling: 3 } },
+                ],
+            }, {
+                q: 'How do you prefer your operating system to handle updates?',
+                choices: [
+                    { text: 'I don\'t want to think about updates — fully automatic', scores: { win: 3, lin: 0,
+                            ubuntu: 3, mint: 3, fedora: 2, arch: -2, debian: 2, opensuse: 2, gnome: 2,
+                            kde: 1, xfce: 2, cinnamon: 3, tiling: -1 } },
+                    { text: 'Automatic background updates with occasional manual checks', scores: { win: 1,
+                            lin: 2, ubuntu: 3, mint: 3, fedora: 3, arch: 0, debian: 3, opensuse: 2,
+                            gnome: 2, kde: 2, xfce: 2, cinnamon: 3, tiling: 0 } },
+                    { text: 'Regular scheduled updates — I like stability with moderate freshness',
+                        scores: { win: -1, lin: 3, ubuntu: 2, mint: 2, fedora: 4, debian: 4, opensuse: 3,
+                            arch: 1, gnome: 1, kde: 2, xfce: 2, cinnamon: 2, tiling: 1 } },
+                    { text: 'Frequent updates — I enjoy getting new features regularly', scores: { win: -2,
+                            lin: 3, ubuntu: 0, mint: 0, fedora: 3, arch: 4, debian: 0, opensuse: 2,
+                            gnome: 2, kde: 3, xfce: 0, cinnamon: 1, tiling: 2 } },
+                    { text: 'Rolling release — I want the absolute latest software at all times',
+                        scores: { win: -3, lin: 4, ubuntu: -2, mint: -2, fedora: 1, arch: 5, debian: -1,
+                            opensuse: 2, gnome: 1, kde: 3, xfce: -1, cinnamon: -1, tiling: 3 } },
+                ],
+            }, {
+                q: 'How important is privacy and control over your personal data?',
+                choices: [
+                    { text: 'Not important — I trust major tech companies', scores: { win: 4, lin: -3,
+                            ubuntu: -1, mint: -1, fedora: -1, arch: -2, debian: -1, opensuse: -1, gnome: 0,
+                            kde: 0, xfce: 0, cinnamon: 0, tiling: -1 } },
+                    { text: 'Slightly — I\'d prefer privacy but convenience matters more', scores: { win: 2,
+                            lin: 0, ubuntu: 1, mint: 1, fedora: 1, arch: 0, debian: 1, opensuse: 1,
+                            gnome: 1, kde: 1, xfce: 1, cinnamon: 1, tiling: 0 } },
+                    { text: 'Moderately — I value privacy and use ad blockers, avoid tracking',
+                        scores: { win: 0, lin: 2, ubuntu: 2, mint: 2, fedora: 2, arch: 2, debian: 3,
+                            opensuse: 2, gnome: 1, kde: 1, xfce: 2, cinnamon: 1, tiling: 2 } },
+                    { text: 'Very important — I actively avoid proprietary surveillance', scores: { win: -3,
+                            lin: 4, ubuntu: 2, mint: 2, fedora: 3, arch: 3, debian: 4, opensuse: 3,
+                            gnome: 2, kde: 2, xfce: 2, cinnamon: 1, tiling: 3 } },
+                    { text: 'It\'s my top priority — I want full data sovereignty', scores: { win: -5, lin: 5,
+                            ubuntu: 1, mint: 1, fedora: 2, arch: 4, debian: 5, opensuse: 2, gnome: 1,
+                            kde: 1, xfce: 2, cinnamon: 0, tiling: 4 } },
+                ],
+            }, {
+                q: 'How much community support and documentation do you need?',
+                choices: [
+                    { text: 'Extensive — I need step-by-step guides and active forums', scores: { win: 2,
+                            lin: 1, ubuntu: 5, mint: 5, fedora: 3, arch: 1, debian: 3, opensuse: 2,
+                            gnome: 2, kde: 2, xfce: 2, cinnamon: 4, tiling: -1 } },
+                    { text: 'Good documentation is important — I consult it regularly', scores: { win: 1,
+                            lin: 2, ubuntu: 4, mint: 4, fedora: 4, arch: 3, debian: 4, opensuse: 3,
+                            gnome: 2, kde: 2, xfce: 2, cinnamon: 3, tiling: 1 } },
+                    { text: 'Moderate — I can figure things out with some searching', scores: { win: 0, lin: 3,
+                            ubuntu: 2, mint: 2, fedora: 3, arch: 3, debian: 3, opensuse: 3, gnome: 1,
+                            kde: 1, xfce: 2, cinnamon: 2, tiling: 2 } },
+                    { text: 'Minimal — I\'m self-sufficient and rarely need help', scores: { win: -1, lin: 3,
+                            ubuntu: 0, mint: 0, fedora: 2, arch: 4, debian: 2, opensuse: 2, gnome: 0,
+                            kde: 1, xfce: 1, cinnamon: 0, tiling: 3 } },
+                    { text: 'I prefer figuring everything out on my own', scores: { win: -2, lin: 4, ubuntu: -2,
+                            mint: -2, fedora: 1, arch: 5, debian: 2, opensuse: 1, gnome: -1, kde: 1,
+                            xfce: 0, cinnamon: -2, tiling: 5 } },
+                ],
+            }, {
+                q: 'How willing are you to learn a new operating system?',
+                choices: [
+                    { text: 'Not at all — I want it to work exactly like Windows', scores: { win: 5, lin: -4,
+                            ubuntu: -2, mint: 0, fedora: -3, arch: -4, debian: -3, opensuse: -2, gnome: -1,
+                            kde: 1, xfce: 0, cinnamon: 3, tiling: -4 } },
+                    { text: 'Slightly — if it\'s intuitive and similar enough', scores: { win: 2, lin: -1,
+                            ubuntu: 2, mint: 3, fedora: 0, arch: -2, debian: 0, opensuse: 1, gnome: 1,
+                            kde: 2, xfce: 2, cinnamon: 4, tiling: -2 } },
+                    { text: 'Moderately — I\'m open to learning new workflows', scores: { win: 0, lin: 2,
+                            ubuntu: 3, mint: 2, fedora: 3, arch: 1, debian: 2, opensuse: 3, gnome: 2,
+                            kde: 2, xfce: 1, cinnamon: 1, tiling: 1 } },
+                    { text: 'Very willing — I enjoy exploring different systems', scores: { win: -2, lin: 4,
+                            ubuntu: 1, mint: 0, fedora: 3, arch: 4, debian: 3, opensuse: 3, gnome: 2,
+                            kde: 2, xfce: 1, cinnamon: 0, tiling: 4 } },
+                    { text: 'Excited — I want to dive into something completely new', scores: { win: -4, lin: 5,
+                            ubuntu: -1, mint: -2, fedora: 3, arch: 5, debian: 3, opensuse: 2, gnome: 2,
+                            kde: 3, xfce: 0, cinnamon: -2, tiling: 5 } },
+                ],
+            }, {
+                q: 'What desktop aesthetic appeals to you most?',
+                choices: [
+                    { text: 'Traditional Windows-like — taskbar, start menu, system tray', scores: { win: 3,
+                            lin: 0, ubuntu: 1, mint: 3, fedora: 0, arch: 0, debian: 0, opensuse: 1,
+                            gnome: -2, kde: 4, xfce: 2, cinnamon: 5, tiling: -3 } },
+                    { text: 'Modern and sleek — like macOS with a dock and clean design', scores: { win: 1,
+                            lin: 2, ubuntu: 3, mint: 2, fedora: 3, arch: 2, debian: 2, opensuse: 2,
+                            gnome: 4, kde: 2, xfce: 0, cinnamon: 1, tiling: -2 } },
+                    { text: 'Minimal and clean — nothing unnecessary, just what I need', scores: { win: 0,
+                            lin: 3, ubuntu: 2, mint: 2, fedora: 3, arch: 3, debian: 3, opensuse: 2,
+                            gnome: 3, kde: 1, xfce: 3, cinnamon: 2, tiling: 4 } },
+                    { text: 'Feature-rich — lots of widgets, panels, and information at a glance',
+                        scores: { win: 0, lin: 2, ubuntu: 1, mint: 1, fedora: 2, arch: 2, debian: 1,
+                            opensuse: 3, gnome: 1, kde: 5, xfce: 1, cinnamon: 2, tiling: 0 } },
+                    { text: 'Ultra-minimal, keyboard-driven — I rarely use the mouse', scores: { win: -2,
+                            lin: 4, ubuntu: -1, mint: -2, fedora: 2, arch: 4, debian: 3, opensuse: 1,
+                            gnome: 1, kde: 0, xfce: 2, cinnamon: -2, tiling: 5 } },
+                ],
+            }, {
+                q: 'How do you prefer to manage open windows and workspaces?',
+                choices: [
+                    { text: 'Overlapping windows and a classic taskbar — I switch with the mouse',
+                        scores: { win: 3, lin: 0, ubuntu: 1, mint: 2, fedora: 0, arch: 0, debian: 1,
+                            opensuse: 1, gnome: -1, kde: 3, xfce: 2, cinnamon: 4, tiling: -3 } },
+                    { text: 'Organized virtual desktops — I group apps by task', scores: { win: -1, lin: 3,
+                            ubuntu: 2, mint: 1, fedora: 3, arch: 2, debian: 2, opensuse: 2, gnome: 4,
+                            kde: 3, xfce: 1, cinnamon: 1, tiling: 2 } },
+                    { text: 'Tiling — windows snap into a grid automatically', scores: { win: -2, lin: 4,
+                            ubuntu: 0, mint: -1, fedora: 2, arch: 3, debian: 2, opensuse: 1, gnome: 1,
+                            kde: 1, xfce: 1, cinnamon: -1, tiling: 5 } },
+                    { text: 'A mix — taskbar for some things, virtual desktops for others', scores: { win: 1,
+                            lin: 2, ubuntu: 2, mint: 2, fedora: 2, arch: 2, debian: 2, opensuse: 2,
+                            gnome: 2, kde: 3, xfce: 2, cinnamon: 2, tiling: 1 } },
+                    { text: 'I don\'t think much about window management', scores: { win: 2, lin: 1, ubuntu: 3,
+                            mint: 3, fedora: 2, arch: 0, debian: 2, opensuse: 2, gnome: 2, kde: 2, xfce: 2,
+                            cinnamon: 3, tiling: -1 } },
+                ],
+            }, {
+                q: 'Do you use multiple monitors?',
+                choices: [
+                    { text: 'No — single monitor only', scores: { win: 1, lin: 1, ubuntu: 2, mint: 2, fedora: 2,
+                            arch: 1, debian: 2, opensuse: 2, gnome: 3, kde: 2, xfce: 3, cinnamon: 3,
+                            tiling: 1 } },
+                    { text: 'Sometimes — dual monitors occasionally', scores: { win: 1, lin: 1, ubuntu: 2,
+                            mint: 2, fedora: 2, arch: 2, debian: 2, opensuse: 2, gnome: 2, kde: 3, xfce: 2,
+                            cinnamon: 2, tiling: 2 } },
+                    { text: 'Yes — dual monitors all the time', scores: { win: 0, lin: 2, ubuntu: 2, mint: 2,
+                            fedora: 3, arch: 2, debian: 2, opensuse: 3, gnome: 2, kde: 4, xfce: 1,
+                            cinnamon: 2, tiling: 3 } },
+                    { text: 'Three or more monitors', scores: { win: 0, lin: 2, ubuntu: 1, mint: 1, fedora: 2,
+                            arch: 3, debian: 2, opensuse: 2, gnome: 1, kde: 4, xfce: 1, cinnamon: 1,
+                            tiling: 4 } },
+                    { text: 'Ultrawide monitor', scores: { win: 0, lin: 2, ubuntu: 2, mint: 2, fedora: 3,
+                            arch: 3, debian: 2, opensuse: 2, gnome: 2, kde: 3, xfce: 1, cinnamon: 2,
+                            tiling: 4 } },
+                ],
+            }, {
+                q: 'Are you involved in programming or software development?',
+                choices: [
+                    { text: 'No, not at all', scores: { win: 2, lin: -1, ubuntu: 2, mint: 2, fedora: 0,
+                            arch: -2, debian: 0, opensuse: 1, gnome: 2, kde: 2, xfce: 2, cinnamon: 3,
+                            tiling: -3 } },
+                    { text: 'I dabble occasionally — hobby scripts or tinkering', scores: { win: 0, lin: 2,
+                            ubuntu: 2, mint: 2, fedora: 3, arch: 1, debian: 2, opensuse: 2, gnome: 1,
+                            kde: 2, xfce: 1, cinnamon: 2, tiling: 1 } },
+                    { text: 'Yes, as a serious hobby', scores: { win: -1, lin: 3, ubuntu: 2, mint: 1, fedora: 3,
+                            arch: 3, debian: 3, opensuse: 2, gnome: 1, kde: 2, xfce: 1, cinnamon: 0,
+                            tiling: 3 } },
+                    { text: 'Yes, professionally — web, cloud, or DevOps', scores: { win: -2, lin: 4, ubuntu: 2,
+                            mint: 1, fedora: 4, arch: 3, debian: 3, opensuse: 3, gnome: 1, kde: 1, xfce: 0,
+                            cinnamon: 0, tiling: 3 } },
+                    { text: 'Yes, professionally — systems, embedded, or low-level', scores: { win: -3, lin: 5,
+                            ubuntu: 1, mint: 0, fedora: 4, arch: 4, debian: 4, opensuse: 3, gnome: -1,
+                            kde: 1, xfce: 0, cinnamon: -1, tiling: 4 } },
+                ],
+            }, {
+                q: 'What\'s your preference regarding the cost of your operating system?',
+                choices: [
+                    { text: 'I\'m fine paying for a licensed OS — I want official support', scores: { win: 4,
+                            lin: -2, ubuntu: -1, mint: -1, fedora: -1, arch: -1, debian: -1, opensuse: 0,
+                            gnome: 0, kde: 0, xfce: 0, cinnamon: 0, tiling: -1 } },
+                    { text: 'I\'d prefer free but can pay if there\'s clear value', scores: { win: 2, lin: 1,
+                            ubuntu: 2, mint: 2, fedora: 2, arch: 1, debian: 2, opensuse: 2, gnome: 2,
+                            kde: 1, xfce: 2, cinnamon: 2, tiling: 1 } },
+                    { text: 'I want a completely free OS — no license fees ever', scores: { win: -2, lin: 4,
+                            ubuntu: 4, mint: 4, fedora: 3, arch: 3, debian: 4, opensuse: 3, gnome: 2,
+                            kde: 2, xfce: 3, cinnamon: 3, tiling: 2 } },
+                    { text: 'Budget doesn\'t matter — I\'ll pay for the best tool', scores: { win: 2, lin: 1,
+                            ubuntu: 1, mint: 1, fedora: 2, arch: 1, debian: 1, opensuse: 2, gnome: 1,
+                            kde: 2, xfce: 0, cinnamon: 1, tiling: 1 } },
+                    { text: 'I prefer donation-supported community projects', scores: { win: -3, lin: 5,
+                            ubuntu: 3, mint: 3, fedora: 3, arch: 4, debian: 5, opensuse: 3, gnome: 2,
+                            kde: 2, xfce: 2, cinnamon: 2, tiling: 3 } },
+                ],
+            }, {
+                q: 'How do you feel about system security?',
+                choices: [
+                    { text: 'I trust the OS vendor to handle it — built-in antivirus is enough',
+                        scores: { win: 3, lin: -2, ubuntu: 1, mint: 1, fedora: 1, arch: 0, debian: 1,
+                            opensuse: 1, gnome: 1, kde: 1, xfce: 1, cinnamon: 2, tiling: -1 } },
+                    { text: 'I want strong defaults but don\'t want to configure security myself',
+                        scores: { win: 1, lin: 2, ubuntu: 3, mint: 3, fedora: 3, arch: 1, debian: 3,
+                            opensuse: 2, gnome: 2, kde: 2, xfce: 2, cinnamon: 2, tiling: 0 } },
+                    { text: 'Security is important but not my main focus', scores: { win: 0, lin: 2, ubuntu: 2,
+                            mint: 2, fedora: 2, arch: 2, debian: 3, opensuse: 2, gnome: 2, kde: 2, xfce: 2,
+                            cinnamon: 2, tiling: 1 } },
+                    { text: 'I want hardened security by default — SELinux, sandboxing, etc.',
+                        scores: { win: -2, lin: 4, ubuntu: 1, mint: 1, fedora: 5, arch: 3, debian: 4,
+                            opensuse: 4, gnome: 1, kde: 2, xfce: 1, cinnamon: 0, tiling: 2 } },
+                    { text: 'I want full control — I\'ll configure every security layer myself',
+                        scores: { win: -3, lin: 5, ubuntu: 0, mint: -1, fedora: 3, arch: 5, debian: 5,
+                            opensuse: 3, gnome: -1, kde: 1, xfce: 0, cinnamon: -1, tiling: 4 } },
+                ],
+            }, {
+                q: 'How do you prefer to install software?',
+                choices: [
+                    { text: 'App store — one-click installs, no technical details', scores: { win: 3, lin: 0,
+                            ubuntu: 3, mint: 3, fedora: 2, arch: -2, debian: 2, opensuse: 2, gnome: 3,
+                            kde: 2, xfce: 2, cinnamon: 3, tiling: -2 } },
+                    { text: 'Download installers from websites — like .exe or .msi files', scores: { win: 4,
+                            lin: -2, ubuntu: -1, mint: 0, fedora: -1, arch: -2, debian: -1, opensuse: -1,
+                            gnome: 0, kde: 1, xfce: 0, cinnamon: 1, tiling: -2 } },
+                    { text: 'Package manager with simple commands — like apt or dnf', scores: { win: -1, lin: 3,
+                            ubuntu: 3, mint: 3, fedora: 4, arch: 3, debian: 3, opensuse: 3, gnome: 1,
+                            kde: 2, xfce: 2, cinnamon: 2, tiling: 2 } },
+                    { text: 'I sometimes compile from source or use containers', scores: { win: -2, lin: 4,
+                            ubuntu: 1, mint: 0, fedora: 3, arch: 4, debian: 3, opensuse: 3, gnome: 0,
+                            kde: 1, xfce: 1, cinnamon: 0, tiling: 3 } },
+                    { text: 'I want full control — build systems, custom scripts, containers',
+                        scores: { win: -3, lin: 5, ubuntu: -1, mint: -2, fedora: 2, arch: 5, debian: 3,
+                            opensuse: 2, gnome: -1, kde: 0, xfce: 0, cinnamon: -2, tiling: 5 } },
+                ],
+            }, {
+                q: 'Do you prefer rock-solid stability or access to the latest features?',
+                choices: [
+                    { text: 'Maximum stability — I\'d rather use older, proven software', scores: { win: 2,
+                            lin: 1, ubuntu: 2, mint: 2, fedora: 1, arch: -3, debian: 5, opensuse: 2,
+                            gnome: 1, kde: 1, xfce: 3, cinnamon: 2, tiling: 0 } },
+                    { text: 'Mostly stable — I don\'t mind slightly older packages', scores: { win: 1, lin: 2,
+                            ubuntu: 4, mint: 4, fedora: 3, arch: -1, debian: 4, opensuse: 3, gnome: 2,
+                            kde: 2, xfce: 2, cinnamon: 3, tiling: 0 } },
+                    { text: 'A balance — stable base with some newer apps', scores: { win: 0, lin: 3, ubuntu: 3,
+                            mint: 2, fedora: 4, arch: 2, debian: 2, opensuse: 4, gnome: 2, kde: 3, xfce: 2,
+                            cinnamon: 2, tiling: 2 } },
+                    { text: 'Newer features matter more — I\'ll tolerate occasional issues', scores: { win: -2,
+                            lin: 3, ubuntu: 1, mint: 0, fedora: 3, arch: 4, debian: 0, opensuse: 2,
+                            gnome: 2, kde: 3, xfce: 1, cinnamon: 0, tiling: 3 } },
+                    { text: 'Bleeding edge — I want the latest versions the day they release',
+                        scores: { win: -3, lin: 4, ubuntu: -2, mint: -2, fedora: 2, arch: 5, debian: -2,
+                            opensuse: 2, gnome: 2, kde: 3, xfce: -1, cinnamon: -2, tiling: 4 } },
+                ],
+            }, {
+                q: 'Which philosophy resonates with you most?',
+                choices: [
+                    { text: '"It just works" — convenience and reliability above all', scores: { win: 3,
+                            lin: 0, ubuntu: 3, mint: 4, fedora: 2, arch: -3, debian: 2, opensuse: 2,
+                            gnome: 3, kde: 2, xfce: 2, cinnamon: 4, tiling: -3 } },
+                    { text: 'Freedom — I want to own and control my software completely', scores: { win: -3,
+                            lin: 5, ubuntu: 2, mint: 1, fedora: 3, arch: 4, debian: 4, opensuse: 3,
+                            gnome: 1, kde: 2, xfce: 2, cinnamon: 1, tiling: 3 } },
+                    { text: 'Community — collaborative development and shared knowledge', scores: { win: -1,
+                            lin: 4, ubuntu: 4, mint: 3, fedora: 4, arch: 3, debian: 4, opensuse: 4,
+                            gnome: 2, kde: 2, xfce: 2, cinnamon: 3, tiling: 2 } },
+                    { text: 'Minimalism — less is more, simplicity over complexity', scores: { win: 0, lin: 3,
+                            ubuntu: 2, mint: 2, fedora: 2, arch: 2, debian: 3, opensuse: 2, gnome: 3,
+                            kde: 0, xfce: 4, cinnamon: 1, tiling: 4 } },
+                    { text: 'Power and flexibility — no compromises, maximum capability',
+                        scores: { win: -1, lin: 4, ubuntu: 0, mint: -1, fedora: 3, arch: 5, debian: 2,
+                            opensuse: 3, gnome: 0, kde: 4, xfce: 0, cinnamon: -1, tiling: 4 } },
+                ],
+            }];
+
+            // ──────────────────────────────────────
+            // STATE
+            // ──────────────────────────────────────
+            let currentQuestion = 0;
+            const scores = {
+                win: 0,
+                lin: 0,
+                ubuntu: 0,
+                mint: 0,
+                fedora: 0,
+                arch: 0,
+                debian: 0,
+                opensuse: 0,
+                gnome: 0,
+                kde: 0,
+                xfce: 0,
+                cinnamon: 0,
+                tiling: 0,
+            };
+            const totalQuestions = questions.length;
+            let isTransitioning = false;
+
+            // ──────────────────────────────────────
+            // DOM ELEMENTS
+            // ──────────────────────────────────────
+            const progressBar = document.getElementById('progressBar');
+            const progressText = document.getElementById('progressText');
+            const questionArea = document.getElementById('questionArea');
+            const questionLabel = document.getElementById('questionLabel');
+            const questionText = document.getElementById('questionText');
+            const choicesContainer = document.getElementById('choicesContainer');
+            const resultsContainer = document.getElementById('resultsContainer');
+            const mainCard = document.getElementById('mainCard');
+            const restartBtn = document.getElementById('restartBtn');
+
+            // ──────────────────────────────────────
+            // FUNCTIONS
+            // ──────────────────────────────────────
+            function updateProgress() {
+                const pct = ((currentQuestion) / totalQuestions) * 100;
+                progressBar.style.width = pct + '%';
+                progressText.textContent = currentQuestion + ' / ' + totalQuestions;
+            }
+
+            function renderQuestion() {
+                if (currentQuestion >= totalQuestions) {
+                    showResults();
+                    return;
+                }
+                const qData = questions[currentQuestion];
+                questionLabel.textContent = 'Question ' + (currentQuestion + 1);
+                questionText.textContent = qData.q;
+                choicesContainer.innerHTML = '';
+
+                const letters = ['A', 'B', 'C', 'D', 'E'];
+                qData.choices.forEach((choice, index) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'choice-btn';
+                    btn.innerHTML = '<span class="choice-letter">' + letters[index] +
+                        '</span><span>' + choice.text + '</span>';
+                    btn.addEventListener('click', () => handleChoice(index, btn));
+                    // Staggered entrance
+                    btn.style.opacity = '0';
+                    btn.style.transform = 'translateX(-8px)';
+                    btn.style.transition =
+                    'all 0.25s ease, opacity 0.3s ease, transform 0.3s ease';
+                    btn.style.transitionDelay = (index * 0.06) + 's';
+                    choicesContainer.appendChild(btn);
+
+                    // Trigger entrance
+                    requestAnimationFrame(() => {
+                        requestAnimationFrame(() => {
+                            btn.style.opacity = '1';
+                            btn.style.transform = 'translateX(0)';
+                        });
+                    });
+                });
+
+                updateProgress();
+                // Animate card
+                mainCard.classList.remove('animate-in');
+                void mainCard.offsetWidth;
+                mainCard.classList.add('animate-in');
+            }
+
+            function handleChoice(index, btnElement) {
+                if (isTransitioning) return;
+                isTransitioning = true;
+
+                // Flash the selected button
+                const allBtns = choicesContainer.querySelectorAll('.choice-btn');
+                allBtns.forEach(b => b.classList.remove('selected-flash'));
+                btnElement.classList.add('selected-flash');
+
+                // Add scores
+                const choiceData = questions[currentQuestion].choices[index];
+                for (const [key, val] of Object.entries(choiceData.scores)) {
+                    if (scores.hasOwnProperty(key)) {
+                        scores[key] += val;
+                    }
+                }
+
+                // Advance
+                currentQuestion++;
+
+                // Fade out question area
+                questionArea.classList.add('fading-out');
+
+                setTimeout(() => {
+                    if (currentQuestion >= totalQuestions) {
+                        showResults();
+                    } else {
+                        renderQuestion();
+                    }
+                    questionArea.classList.remove('fading-out');
+                    isTransitioning = false;
+                }, 280);
+            }
+
+            function showResults() {
+                questionArea.style.display = 'none';
+                resultsContainer.classList.add('active');
+                updateProgress();
+                progressBar.style.width = '100%';
+                progressText.textContent = 'Done!';
+
+                // Determine OS recommendation
+                const winScore = scores.win;
+                const linScore = scores.lin;
+                const osDiff = linScore - winScore;
+
+                let osRecommendation, osEmoji, osBadgeClass, osBadgeText;
+                if (osDiff > 8) {
+                    osRecommendation = 'Linux is your clear match';
+                    osEmoji = '🐧';
+                    osBadgeClass = 'badge-linux';
+                    osBadgeText = 'Strong Linux Match';
+                } else if (osDiff > 2) {
+                    osRecommendation = 'Linux is likely your best fit';
+                    osEmoji = '🐧';
+                    osBadgeClass = 'badge-linux';
+                    osBadgeText = 'Linux Recommended';
+                } else if (osDiff >= -2 && osDiff <= 2) {
+                    osRecommendation = 'You\'re a great candidate for dual-booting';
+                    osEmoji = '🔄';
+                    osBadgeClass = 'badge-dual';
+                    osBadgeText = 'Dual-Boot Suggested';
+                } else if (osDiff >= -8) {
+                    osRecommendation = 'Windows is probably your best bet';
+                    osEmoji = '🪟';
+                    osBadgeClass = 'badge-windows';
+                    osBadgeText = 'Windows Recommended';
+                } else {
+                    osRecommendation = 'Windows is your clear match';
+                    osEmoji = '🪟';
+                    osBadgeClass = 'badge-windows';
+                    osBadgeText = 'Strong Windows Match';
+                }
+
+                document.getElementById('resultEmoji').textContent = osEmoji;
+                document.getElementById('resultTitle').textContent = osRecommendation;
+                document.getElementById('resultSubtitle').textContent =
+                    'Based on your ' + totalQuestions + ' answers, here\'s your personalized analysis.';
+                const badgeEl = document.getElementById('resultBadge');
+                badgeEl.innerHTML = '<span class="result-badge ' + osBadgeClass + '">' + osBadgeText +
+                    '</span>';
+
+                // Distro bars
+                const distroData = [
+                    { name: 'Ubuntu', score: scores.ubuntu, colorClass: 'bar-color-1' },
+                    { name: 'Linux Mint', score: scores.mint, colorClass: 'bar-color-2' },
+                    { name: 'Fedora', score: scores.fedora, colorClass: 'bar-color-3' },
+                    { name: 'Arch Linux', score: scores.arch, colorClass: 'bar-color-4' },
+                    { name: 'Debian', score: scores.debian, colorClass: 'bar-color-5' },
+                    { name: 'openSUSE', score: scores.opensuse, colorClass: 'bar-color-1' },
+                ];
+                // Filter and sort
+                distroData.sort((a, b) => b.score - a.score);
+                const topDistros = distroData.slice(0, 4);
+                const maxDistroScore = Math.max(1, topDistros[0]?.score || 1);
+
+                let distroBarsHTML = '';
+                topDistros.forEach((d, i) => {
+                    const pct = Math.round((d.score / maxDistroScore) * 100);
+                    const colorClass = ['bar-color-1', 'bar-color-2', 'bar-color-3', 'bar-color-4'][i] ||
+                        'bar-color-5';
+                    distroBarsHTML += `
+                <div class="distro-bar-row">
+                  <span class="distro-name">${d.name}</span>
+                  <div class="distro-bar-outer">
+                    <div class="distro-bar-inner ${colorClass}" style="width: 0%;" data-width="${pct}%"></div>
+                  </div>
+                  <span class="distro-pct">${pct}%</span>
+                </div>`;
+                });
+                document.getElementById('distroBars').innerHTML = distroBarsHTML;
+
+                // Animate bars after render
+                setTimeout(() => {
+                    document.querySelectorAll('.distro-bar-inner[data-width]').forEach(bar => {
+                        bar.style.width = bar.getAttribute('data-width');
+                    });
+                }, 150);
+
+                // DE recommendation
+                const deScores = [
+                    { name: 'GNOME', score: scores.gnome, icon: '🖥️',
+                        desc: 'Modern, touch-friendly, macOS-like workflow' },
+                    { name: 'KDE Plasma', score: scores.kde, icon: '⚙️',
+                        desc: 'Incredibly customizable, Windows-like, feature-rich' },
+                    { name: 'XFCE', score: scores.xfce, icon: '🍃',
+                        desc: 'Lightweight, classic, perfect for older hardware' },
+                    { name: 'Cinnamon', score: scores.cinnamon, icon: '🪟',
+                        desc: 'Traditional desktop, ideal for Windows migrants' },
+                    { name: 'i3 / Sway (Tiling)', score: scores.tiling, icon: '⌨️',
+                        desc: 'Keyboard-driven, ultra-minimal, power-user favorite' },
+                ];
+                deScores.sort((a, b) => b.score - a.score);
+                const topDE = deScores[0];
+
+                const deRecEl = document.getElementById('deRecommendation');
+                deRecEl.innerHTML = `
+              <span class="de-icon">${topDE.icon}</span>
+              <div class="de-info">
+                <strong>${topDE.name}</strong>
+                <span>${topDE.desc}</span>
+              </div>`;
+
+                // Explanation
+                let explanationText = '';
+                if (osDiff > 2) {
+                    explanationText =
+                        'Your preferences align strongly with the Linux ecosystem. You value customization, privacy, and control — areas where Linux excels. ';
+                    if (scores.ubuntu >= scores.mint && scores.ubuntu >= scores.fedora && scores.ubuntu >= scores
+                        .arch) {
+                        explanationText +=
+                            'Ubuntu offers the best balance of community support, stability, and ease of use for your needs.';
+                    } else if (scores.mint >= scores.ubuntu && scores.mint >= scores.fedora) {
+                        explanationText +=
+                            'Linux Mint provides a familiar, Windows-like experience with excellent stability — perfect for a smooth transition.';
+                    } else if (scores.fedora >= scores.ubuntu && scores.fedora >= scores.arch) {
+                        explanationText +=
+                            'Fedora gives you cutting-edge technology with professional-grade polish, ideal for developers and tech enthusiasts.';
+                    } else if (scores.arch >= scores.fedora) {
+                        explanationText +=
+                            'Arch Linux matches your desire for complete control and bleeding-edge software — be prepared for a rewarding learning curve.';
+                    } else if (scores.debian >= scores.ubuntu) {
+                        explanationText +=
+                            'Debian\'s legendary stability and commitment to free software align perfectly with your values.';
+                    }
+                } else if (osDiff >= -2) {
+                    explanationText =
+                        'You\'re in a sweet spot where both Windows and Linux could serve you well. Consider dual-booting — keep Windows for gaming or specific software, and explore Linux for development, privacy, and customization. Linux Mint or Ubuntu are great starting points.';
+                } else {
+                    explanationText =
+                        'Windows matches your need for broad software compatibility, gaming support, and a familiar experience. If you\'re curious about Linux, consider trying it in a virtual machine or on a secondary machine — Linux Mint with Cinnamon offers the most Windows-like experience.';
+                }
+
+                document.getElementById('explanation').textContent = explanationText;
+
+                // Show distro section only if Linux is reasonable
+                const distroSection = document.getElementById('distroSection');
+                if (osDiff < -6) {
+                    distroSection.style.opacity = '0.45';
+                } else {
+                    distroSection.style.opacity = '1';
+                }
+
+                mainCard.classList.remove('animate-in');
+                void mainCard.offsetWidth;
+                mainCard.classList.add('animate-in');
+            }
+
+            function resetQuiz() {
+                currentQuestion = 0;
+                for (const key in scores) {
+                    scores[key] = 0;
+                }
+                isTransitioning = false;
+                questionArea.style.display = 'block';
+                questionArea.classList.remove('fading-out');
+                resultsContainer.classList.remove('active');
+                document.getElementById('distroBars').innerHTML = '';
+                progressBar.style.width = '5%';
+                progressText.textContent = '1 / ' + totalQuestions;
+                renderQuestion();
+                mainCard.classList.remove('animate-in');
+                void mainCard.offsetWidth;
+                mainCard.classList.add('animate-in');
+            }
+
+            // ──────────────────────────────────────
+            // EVENT LISTENERS
+            // ──────────────────────────────────────
+            restartBtn.addEventListener('click', resetQuiz);
+
+            // ──────────────────────────────────────
+            // INIT
+            // ──────────────────────────────────────
+            updateProgress();
+            renderQuestion();
+            mainCard.classList.add('animate-in');
+        })();
+    </script>
+</body>
+</html>
